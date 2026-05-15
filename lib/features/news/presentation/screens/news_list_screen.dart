@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:urmat_hw_5_1/features/news/domain/entities/news_article.dart';
 import 'package:urmat_hw_5_1/features/news/domain/repositories/news_repository.dart';
@@ -19,7 +17,7 @@ class _NewsListScreenState extends State<NewsListScreen> {
   List<NewsArticle> articles = [];
   bool isLoading = true;
   String? errorText;
-  Timer? searchDebounce;
+  final searchController = TextEditingController();
 
   @override
   void initState() {
@@ -29,7 +27,7 @@ class _NewsListScreenState extends State<NewsListScreen> {
 
   @override
   void dispose() {
-    searchDebounce?.cancel();
+    searchController.dispose();
     super.dispose();
   }
 
@@ -60,12 +58,10 @@ class _NewsListScreenState extends State<NewsListScreen> {
     }
   }
 
-  void _searchNews(String value) {
-    setState(() => query = value);
-    searchDebounce?.cancel();
-    searchDebounce = Timer(const Duration(milliseconds: 600), () {
-      _loadArticles(value.trim());
-    });
+  void _submitSearch() {
+    final searchText = searchController.text.trim();
+    setState(() => query = searchText);
+    _loadArticles(searchText);
   }
 
   @override
@@ -82,11 +78,17 @@ class _NewsListScreenState extends State<NewsListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextField(
-                      onChanged: _searchNews,
+                      controller: searchController,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _submitSearch(),
                       decoration: InputDecoration(
                         hintText: 'Search topic...',
                         hintStyle: TextStyle(color: Colors.grey[400]),
-                        suffixIcon: Icon(Icons.search, color: Colors.grey[500]),
+                        suffixIcon: IconButton(
+                          onPressed: _submitSearch,
+                          icon: Icon(Icons.search, color: Colors.grey[500]),
+                          tooltip: 'Search',
+                        ),
                         filled: true,
                         fillColor: Colors.grey[100],
                         contentPadding: const EdgeInsets.symmetric(
